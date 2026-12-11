@@ -1,0 +1,42 @@
+<Project>
+  <!-- 本机游戏的程序集（UseGameLibs=false）。Private=false：不复制进输出 -->
+  <ItemGroup Condition="'$(UseGameLibs)' != 'true'">
+    <Reference Include="$(ManagedDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\PlayMaker.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\TeamCherry.SharedUtils.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\TeamCherry.TK2D.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.Physics2DModule.dll" Private="false" />
+    <Reference Include="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="$(BepInExCore)\0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExCore)\Mono.Cecil.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- 没有游戏时（CI）用 NuGet 上的引用程序集；版本要和游戏、BepInEx 对应 -->
+  <ItemGroup Condition="'$(UseGameLibs)' == 'true'">
+    <PackageReference Include="Silksong.GameLibs" Version="1.2.0-silksong1.0.30000" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" IncludeAssets="compile" PrivateAssets="all" />
+    <!-- 游戏里 BepInEx 5.4.23 自带的是 Mono.Cecil 0.10.4，加载器运行时用它，所以按这个版本编译（压掉 HarmonyX 依赖链带来的「降级」提示） -->
+    <PackageReference Include="Mono.Cecil" Version="0.10.4" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(UseGameLibs)' == 'true'">
+    <NoWarn>$(NoWarn);NU1605</NoWarn>
+  </PropertyGroup>
+
+  <!-- 生成 BuildInfo.Version，让 BepInPlugin 和日志里的版本号跟着 $(Version) 走 -->
+  <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildInfoFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="internal static class BuildInfo { public const string Version = &quot;$(Version)&quot;%3B }" />
+    <ItemGroup>
+      <Compile Include="$(BuildInfoFile)" />
+      <FileWrites Include="$(BuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

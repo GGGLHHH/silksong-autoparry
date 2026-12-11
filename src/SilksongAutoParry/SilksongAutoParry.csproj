@@ -1,26 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- 加载器（BepInEx 5 插件）。改它需要重启游戏；平时只改 SilksongAutoParry.Logic。 -->
+  <!-- 加载器（BepInEx 5 插件）。改它需要重启游戏；平时只改 SilksongAutoParry.Logic。公共设置见仓库根目录的 Directory.Build.* -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>SilksongAutoParry</AssemblyName>
     <RootNamespace>SilksongAutoParry</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <ManagedDir>$(GameDir)\Hollow Knight Silksong_Data\Managed</ManagedDir>
-    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
     <PluginDir>$(GameDir)\BepInEx\plugins\SilksongAutoParry</PluginDir>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Reference Include="$(ManagedDir)\UnityEngine.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
-    <Reference Include="$(BepInExCore)\BepInEx.dll" Private="false" />
-    <Reference Include="$(BepInExCore)\Mono.Cecil.dll" Private="false" />
-  </ItemGroup>
-
-  <Target Name="DeployToGame" AfterTargets="Build">
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(UseGameLibs)' != 'true'">
     <MakeDir Directories="$(PluginDir)" />
     <!-- 游戏开着时旧 dll 被锁住、不能覆盖，但可以改名：先把它挪成 .old（BepInEx 只扫 .dll），再放新的。下次启动就用新的 -->
     <ItemGroup>

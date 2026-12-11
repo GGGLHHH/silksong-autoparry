@@ -7,5 +7,25 @@
   <Import Project="$(MSBuildThisFileDirectory)GameDir.local.props" Condition="Exists('$(MSBuildThisFileDirectory)GameDir.local.props')" />
   <PropertyGroup>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong</GameDir>
+    <ManagedDir>$(GameDir)\Hollow Knight Silksong_Data\Managed</ManagedDir>
+    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
+
+    <!-- 版本号：发布时由 tag 传入（-p:Version=0.6.1），平时用这里的默认值 -->
+    <Version Condition="'$(Version)' == ''">0.6.0</Version>
+
+    <!--
+      引用来源：
+        本机装了游戏（且装了 BepInEx）→ 直接引用游戏目录里的程序集，编译后自动部署进游戏；
+        没有（例如 CI）→ 改用 NuGet 上的引用程序集：Silksong.GameLibs（只有签名，没有游戏代码）、UnityEngine.Modules、BepInEx.Core。
+    -->
+    <UseGameLibs Condition="'$(UseGameLibs)' == '' And Exists('$(ManagedDir)\Assembly-CSharp.dll') And Exists('$(BepInExCore)\BepInEx.dll')">false</UseGameLibs>
+    <UseGameLibs Condition="'$(UseGameLibs)' == ''">true</UseGameLibs>
+
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Deterministic>true</Deterministic>
   </PropertyGroup>
 </Project>

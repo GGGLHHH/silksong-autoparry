@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # CI 上没有游戏：用 Silksong.GameLibs 等 NuGet 引用程序集编译（UseGameLibs=true）
+      - name: Build and package
+        run: bash build/package.sh "0.0.0-ci.${{ github.run_number }}"
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: SilksongAutoParry-ci-${{ github.run_number }}
+          path: dist/*.zip
+          if-no-files-found: error

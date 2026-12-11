@@ -1,35 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- 自动格挡的全部逻辑。编译后复制到 BepInEx/autoparry-logic/，加载器在游戏运行中自动重新加载（热更新）。 -->
+  <!-- 自动格挡/自动攻击的全部逻辑。编译后复制到 BepInEx/autoparry-logic/，加载器在游戏运行中自动重新加载（热更新）。公共设置见 Directory.Build.* -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>SilksongAutoParry.Logic</AssemblyName>
     <RootNamespace>SilksongAutoParry.Logic</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <ManagedDir>$(GameDir)\Hollow Knight Silksong_Data\Managed</ManagedDir>
-    <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
     <!-- 放在 plugins 外面，免得 BepInEx 启动时把它当插件扫描 -->
     <PluginDir>$(GameDir)\BepInEx\autoparry-logic</PluginDir>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- 直接引用本机游戏的程序集，保证和你装的版本一致；Private=false 表示不把它们复制进输出 -->
-    <Reference Include="$(ManagedDir)\Assembly-CSharp.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\PlayMaker.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\TeamCherry.SharedUtils.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\TeamCherry.TK2D.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\UnityEngine.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
-    <Reference Include="$(ManagedDir)\UnityEngine.Physics2DModule.dll" Private="false" />
-    <Reference Include="$(BepInExCore)\BepInEx.dll" Private="false" />
-    <Reference Include="$(BepInExCore)\0Harmony.dll" Private="false" />
-  </ItemGroup>
-
-  <Target Name="DeployToGame" AfterTargets="Build">
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(UseGameLibs)' != 'true'">
     <MakeDir Directories="$(PluginDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
     <Message Importance="high" Text="已部署到 $(PluginDir)（游戏开着的话 1~2 秒内自动生效）" />

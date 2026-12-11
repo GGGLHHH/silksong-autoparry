@@ -15,7 +15,7 @@ namespace SilksongAutoParry
     /// 改了只能重启游戏。这里改成「读字节再加载」，文件不会被锁，编译器随时能覆盖它；
     /// 旧版本留在内存里不再被调用（每次几百 KB，可以忽略）。
     /// </summary>
-    [BepInPlugin("local.silksong.autoparry", "Auto Parry", "0.2.0")]
+    [BepInPlugin("local.silksong.autoparry", "Auto Parry", BuildInfo.Version)]
     public class Loader : BaseUnityPlugin
     {
         private string logicPath;

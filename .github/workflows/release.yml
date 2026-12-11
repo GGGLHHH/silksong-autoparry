@@ -1,0 +1,42 @@
+name: Release
+
+# 推送 v 开头的 tag（例如 v0.6.0）时：用 tag 里的版本号编译、打包，并创建 GitHub Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and package
+        run: bash build/package.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "$(cat <<'EOF'
+          ## 安装
+
+          1. 先在游戏目录装好 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases)（Mono x64，5.4.23.x），启动一次游戏。
+          2. 把 zip 解压到游戏根目录（和 `Hollow Knight Silksong.exe` 同一层），会得到：
+             - `BepInEx/plugins/SilksongAutoParry/SilksongAutoParry.dll`
+             - `BepInEx/autoparry-logic/SilksongAutoParry.Logic.dll`
+          3. 启动游戏。F8 自动格挡，F9 自动攻击，F6 生成怪物，F10/F11 不扣血（测试用）。
+
+          按游戏版本 1.0.30000 编译；只适用于单人游戏。
+          EOF
+          )"

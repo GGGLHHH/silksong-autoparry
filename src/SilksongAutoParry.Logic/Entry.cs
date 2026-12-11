@@ -64,7 +64,7 @@ namespace SilksongAutoParry.Logic
     /// </summary>
     public static class Entry
     {
-        public const string Version = "0.5.9";
+        public const string Version = BuildInfo.Version;
         private const string HarmonyId = "local.silksong.autoparry.logic";
 
         internal static MonoBehaviour Host;
