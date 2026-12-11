@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    游戏目录。默认是 Steam 的标准安装位置；装在别处时二选一：
+      1. 在仓库根目录建 GameDir.local.props（已被 .gitignore 忽略），内容见 README；
+      2. 编译时加 -p:GameDir="D:\你的路径\Hollow Knight Silksong"。
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)GameDir.local.props" Condition="Exists('$(MSBuildThisFileDirectory)GameDir.local.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong</GameDir>
+  </PropertyGroup>
+</Project>

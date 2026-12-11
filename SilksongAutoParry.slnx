@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SilksongAutoParry.Logic/SilksongAutoParry.Logic.csproj" />
+    <Project Path="src/SilksongAutoParry/SilksongAutoParry.csproj" />
+  </Folder>
+</Solution>

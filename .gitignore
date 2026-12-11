@@ -1,0 +1,7 @@
+ref/
+bin/
+obj/
+out/
+*.user
+.vs/
+GameDir.local.props
